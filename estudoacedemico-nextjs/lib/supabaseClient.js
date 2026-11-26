@@ -6,14 +6,14 @@ import { createClient } from '@supabase/supabase-js';
 const SUPABASE_URL = 'https://ikjexnliqwpmvuwncowg.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_WrrmPg8P9_5wokTdGFw0jA_ZAXXL7Iy';
 
-// Este app não usa login/autenticação — só leitura/escrita pública na tabela `albums`.
-// Desligamos a persistência de sessão para o cliente Supabase não tentar acessar
-// `localStorage` durante o build/prerender do Next.js (ambiente sem navegador),
-// o que causava falha no deploy.
+// Login: a sessão fica salva no navegador (celular e computador ficam conectados).
+// No build/prerender do Next.js não existe navegador, então a persistência só liga no browser.
+const isBrowser = typeof window !== 'undefined';
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    persistSession: false,
-    autoRefreshToken: false,
+    persistSession: isBrowser,
+    autoRefreshToken: isBrowser,
     detectSessionInUrl: false,
   },
 });
