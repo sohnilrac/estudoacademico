@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { compressImage, withTimeout } from '../lib/compressImage';
+import { shareAlbumCard } from '../lib/albumCard';
 
 const TRACKED_MUSICIANS = [
   { name: 'Gordinho ⭐' }, { name: 'Luizão' }, { name: 'Wilson das Neves' },
@@ -13,6 +14,18 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 export default function MyCollection({ albums, onRefresh }) {
   const [expanded, setExpanded] = useState({});
   const [uploading, setUploading] = useState({});
+  const [making, setMaking] = useState({});
+
+  const handleCard = async (album) => {
+    setMaking(m => ({ ...m, [album.id]: true }));
+    try {
+      await shareAlbumCard(album);
+    } catch (e) {
+      alert('Erro ao gerar card: ' + e.message);
+    } finally {
+      setMaking(m => ({ ...m, [album.id]: false }));
+    }
+  };
 
   const sorted = [...albums].sort((a, b) => (a.year || '9999').localeCompare(b.year || '9999'));
 
@@ -145,7 +158,10 @@ export default function MyCollection({ albums, onRefresh }) {
                     onChange={(e) => handleAddPhoto(album.id, e.target.files)} disabled={uploading[album.id]} />
                 </label>
 
-                <div style={{ marginTop: 12 }}>
+                <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button onClick={() => handleCard(album)} disabled={making[album.id]} style={{ background: '#8C2F1B', border: '1px solid #8C2F1B', color: '#F7F2E7', borderRadius: 4, padding: '4px 10px', fontSize: 10, cursor: 'pointer' }}>
+                    {making[album.id] ? 'Gerando...' : '🪪 Gerar card'}
+                  </button>
                   <button onClick={() => handleDelete(album.id)} style={{ background: 'none', border: '1px solid #8C2F1B', color: '#8C2F1B', borderRadius: 4, padding: '4px 10px', fontSize: 10, cursor: 'pointer' }}>
                     🗑 Remover disco
                   </button>
