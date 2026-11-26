@@ -1,8 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { compressImage, withTimeout } from '../lib/compressImage';
 import { shareAlbumCard } from '../lib/albumCard';
+import { SelectionContext } from '../lib/selection';
 
 const TRACKED_MUSICIANS = [
   { name: 'Gordinho ⭐' }, { name: 'Luizão' }, { name: 'Wilson das Neves' },
@@ -15,6 +16,7 @@ export default function MyCollection({ albums, onRefresh }) {
   const [expanded, setExpanded] = useState({});
   const [uploading, setUploading] = useState({});
   const [making, setMaking] = useState({});
+  const { selected, toggle } = useContext(SelectionContext);
 
   const handleCard = async (album) => {
     setMaking(m => ({ ...m, [album.id]: true }));
@@ -96,6 +98,9 @@ export default function MyCollection({ albums, onRefresh }) {
           <div key={album.id} style={{ background: '#F7F2E7', border: '1px solid #D8CBA8', borderRadius: 8, padding: 16, marginBottom: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div style={{ display: 'flex', gap: 10, flex: 1, minWidth: 0 }}>
+                <input type="checkbox" checked={selected.has(album.id)} onChange={() => toggle(album.id)}
+                  title="Selecionar para link temporário"
+                  style={{ width: 20, height: 20, marginTop: 12, flexShrink: 0, accentColor: '#8C2F1B' }} />
                 {album.photos?.[0] ? (
                   <img src={album.photos[0].url || album.photos[0].data} alt="Capa" loading="lazy"
                     style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 4, flexShrink: 0, border: '1px solid #D8CBA8' }} />
