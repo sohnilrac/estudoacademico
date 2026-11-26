@@ -171,8 +171,12 @@ async function drawBack(album) {
 
 const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').toLowerCase();
 
+export async function renderAlbumCards(album) {
+  return Promise.all([drawFront(album), drawBack(album)]);
+}
+
 export async function shareAlbumCard(album) {
-  const [front, back] = await Promise.all([drawFront(album), drawBack(album)]);
+  const [front, back] = await renderAlbumCards(album);
   const base = `card_${slug(album.artist)}_${slug(album.title)}`;
   const files = [
     new File([front], `${base}_frente.png`, { type: 'image/png' }),
